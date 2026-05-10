@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Service Training Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .hidden { display: none; }
+        .correct { border: 2px solid #10b981; background-color: #ecfdf5; }
+        .wrong { border: 2px solid #ef4444; background-color: #fef2f2; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans text-slate-900">
+
+    <div class="max-w-2xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-slate-800">Hotel English II</h1>
+            <p class="text-slate-600">Restaurant Service: Staff Training Quiz</p>
+            <div id="timerDisplay" class="hidden mt-4 text-xl font-bold text-red-600">Time: 20:00</div>
+        </header>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="bg-white rounded-xl shadow-lg p-8">
+            <h2 class="text-xl font-semibold mb-6 text-center border-b pb-4">Student Identification</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Full Name</label>
+                    <input type="text" id="studentName" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Enter your full name">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">ID Number</label>
+                    <input type="text" id="studentId" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Enter your ID number">
+                </div>
+                <div class="p-4 bg-blue-50 rounded-lg text-sm text-blue-700">
+                    <strong>Note:</strong> This quiz contains 30 items. Your final mark will be calculated <strong>out of 10%</strong>.
+                </div>
+                <button onclick="startQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-lg transition-all shadow-md">START QUIZ</button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden bg-white rounded-xl shadow-lg p-6">
+            <div class="flex justify-between items-center mb-6">
+                <span id="progressText" class="text-sm font-semibold text-blue-600 uppercase tracking-wider">Question 1 of 30</span>
+                <div class="w-1/2 bg-slate-200 rounded-full h-2">
+                    <div id="progressBar" class="bg-blue-600 h-2 rounded-full transition-all" style="width: 3.33%"></div>
+                </div>
+            </div>
+
+            <div id="questionContainer">
+                <h3 id="questionText" class="text-lg font-medium mb-6"></h3>
+                <div id="optionsGrid" class="space-y-3">
+                    <!-- Options injected here -->
+                </div>
+            </div>
+
+            <div id="feedback" class="hidden mt-6 p-4 rounded-lg border">
+                <p id="feedbackText" class="font-bold mb-2"></p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div class="bg-blue-50 p-3 rounded border border-blue-100">
+                        <strong class="block text-blue-800 uppercase text-xs mb-1">English Explanation:</strong>
+                        <span id="explanationEn"></span>
+                    </div>
+                    <div class="bg-orange-50 p-3 rounded border border-orange-100">
+                        <strong class="block text-orange-800 uppercase text-xs mb-1">የአማርኛ ማብራሪያ:</strong>
+                        <span id="explanationAm"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between mt-8 border-t pt-6">
+                <button id="prevBtn" onclick="prevQuestion()" class="px-6 py-2 border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-30 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Back
+                </button>
+                <button id="nextBtn" onclick="nextQuestion()" class="px-6 py-2 bg-slate-800 text-white rounded-lg hover:bg-slate-900 disabled:opacity-30 flex items-center gap-2">
+                    Jump Next <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="hidden bg-white rounded-xl shadow-lg p-8 text-center">
+            <div class="mb-6">
+                <div class="inline-flex items-center justify-center w-20 h-20 bg-green-100 text-green-600 rounded-full mb-4">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <h2 class="text-2xl font-bold">Quiz Completed!</h2>
+                <p id="studentSummary" class="text-slate-600 mt-2 font-medium"></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="bg-slate-50 rounded-lg p-6 border border-slate-100">
+                    <div class="text-3xl font-bold text-slate-800 mb-1"><span id="finalScoreRaw">0</span>/30</div>
+                    <div class="text-slate-500 uppercase text-xs tracking-widest font-bold">Total Correct</div>
+                </div>
+                <div class="bg-blue-50 rounded-lg p-6 border border-blue-100">
+                    <div class="text-3xl font-bold text-blue-600 mb-1"><span id="finalScorePercent">0</span>/10</div>
+                    <div class="text-blue-500 uppercase text-xs tracking-widest font-bold">Final Mark (10%)</div>
+                </div>
+            </div>
+
+            <div class="bg-yellow-50 border border-yellow-100 p-4 rounded-lg mb-8 text-sm text-yellow-800">
+                Please click the button below to send your official results to the teacher via email.
+            </div>
+
+            <button onclick="submitResults()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-lg flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-95">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                SEND SCORE TO TEACHER (mesayferedegn2@gmail.com)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                q: "Waiter: Could I take your coats, please?\nGuest: Yes, thank you.\nWaiter: ____________________.",
+                options: ["How would you like it cooked?", "This way please.", "Would you like a sweet?", "I’m afraid we haven’t any left."],
+                correct: 1,
+                expEn: "Used to guide the guests to their table after taking their belongings.",
+                expAm: "ልብሳቸውን ከተቀበሉ በኋላ እንግዶቹን ወደ መቀመጫቸው ለመምራት የሚያገለግል አገላለጽ ነው።"
+            },
+            {
+                q: "Waiter: ____________________?\nGuest: Thank you. May we see the menu?\nWaiter: Of course, here are the menu and the wine list.",
+                options: ["What is this dish?", "Have a seat please.", "Anything else?", "It is very popular."],
+                correct: 1,
+                expEn: "Standard courtesy used when showing guests where to sit.",
+                expAm: "እንግዶችን እንዲቀመጡ ለመጋበዝ የሚደረግ የተለመደ ጨዋነት ነው።"
+            },
+            {
+                q: "Waiter: ____________________?\nGuest: Yes, what do you suggest that is not too dry?\nWaiter: I can recommend the Kir; it is fruity and very popular.",
+                options: ["What would you like as a main dish?", "Are you ready to order now?", "Would you like to order a drink/an aperitif?", "Have you tried the Ozo?"],
+                correct: 2,
+                expEn: "Aperitifs are offered at the beginning to stimulate appetite.",
+                expAm: "አፐርቲፎች የምግብ ፍላጎትን ለማነቃቃት መጀመሪያ ላይ ይቀርባሉ።"
+            },
+            {
+                q: "Waiter: Would you like to order an aperitif?\nGuest: What do you suggest that is strong?\nWaiter: ____________________.",
+                options: ["Here are the menu and the wine list.", "I’ll bring the dessert trolley.", "Have you tried the Ozo?", "This way please."],
+                correct: 2,
+                expEn: "Ozo is a strong alcoholic drink mentioned in the materials.",
+                expAm: "ኦዞ (Ozo) በትምህርት ማቴሪያሉ ላይ የተጠቀሰ ጠንካራ አልኮል ነው።"
+            },
+            {
+                q: "Waiter: ____________________?\nGuest: Do you have any Sherry?\nWaiter: Yes, we have Dry Sherry, including medium dry.",
+                options: ["Would you like to order an aperitif?", "What would you like to follow?", "Anything else?", "This way please."],
+                correct: 0,
+                expEn: "Sherry is a specific type of aperitif/wine.",
+                expAm: "ሼሪ (Sherry) የአፐርቲፍ ወይም የወይን ዓይነት ነው።"
+            },
+            {
+                q: "Waiter: ____________________?\nGuest: Yes, I’ll have the Tomato soup to start, please.\nWaiter: Excellent choice.",
+                options: ["Are you ready to order now?", "How would you like it cooked?", "On the top there’s apple pie.", "Could I take your coats, please?"],
+                correct: 0,
+                expEn: "Question used to check if the guest has chosen their meal.",
+                expAm: "እንግዳው ምግቡን መርጦ እንደሆነ ለመጠየቅ የሚያገለግል ጥያቄ ነው።"
+            },
+            {
+                q: "Waiter: ____________________?\nGuest: I’d like the Mozzarella Sticks, please.",
+                options: ["Would you like a sweet?", "What do you suggest?", "What would you like to start with?", "Anything else?"],
+                correct: 2,
+                expEn: "Standard opening for taking starter orders.",
+                expAm: "የመጀመሪያ ኮርስ (starter) ትእዛዝ ለመቀበል የሚያገለግል መክፈቻ ነው።"
+            },
+            {
+                q: "Waiter: Would you like a starter?\nGuest: ____________________?\nWaiter: May I suggest the Truffle Arancini?",
+                options: ["How would you like it cooked?", "What do you recommend?", "Here you are.", "I’m afraid we haven’t any left."],
+                correct: 1,
+                expEn: "The guest asks for advice before the waiter makes a suggestion.",
+                expAm: "አስተናጋጁ ሃሳብ ከመስጠቱ በፊት እንግዳው ምክር እየጠየቀ ነው።"
+            },
+            {
+                q: "Waiter: ____________________?\nGuest: What is that exactly?\nWaiter: It is a hot, spicy paste served with bread or injera.",
+                options: ["Shall I get you a drink?", "Have you tried the Ozo?", "May I suggest the Awaze?", "Would you like a sweet?"],
+                correct: 2,
+                expEn: "Awaze is described as a hot spicy paste.",
+                expAm: "አዋዜ የሚገለጸው የሚያቃጥል ቅመም እንደሆነ ነው።"
+            },
+            {
+                q: "Waiter: What would you like to start with?\nGuest: I’d like the Goulash soup, please.\nWaiter: Very good; it is a ____________________.",
+                options: ["Hungarian meat and vegetable soup.", "kind of Greek dish.", "chicken stew with hot pepper.", "popular hard English cheese."],
+                correct: 0,
+                expEn: "Description of Goulash soup from the training material.",
+                expAm: "በትምህርት ማቴሪያሉ ላይ የተገለጸው የጉላሽ (Goulash) ሶፕ መግለጫ ነው።"
+            },
+            {
+                q: "Waiter: Would you like a starter?\nGuest: What is the ____________________?\nWaiter: Today it is Cream of Mushroom.",
+                options: ["main dish", "aperitif", "soup of the day", "dessert trolley"],
+                correct: 2,
+                expEn: "A common question about the daily soup special.",
+                expAm: "ስለ እለቱ የሶፕ ዓይነት የሚቀርብ የተለመደ ጥያቄ ነው።"
+            },
+            {
+                q: "Waiter: Are you ready to order?\nGuest: I’ll have the Melon and Parma ham, please.\nWaiter: Of course, that is a ____________________.",
+                options: ["fruity drink", "very popular savory dish.", "Hungarian soup.", "rich cake."],
+                correct: 1,
+                expEn: "Description of Melon and Parma ham.",
+                expAm: "ሜሎን እና ፓርማ ሃም (Melon and Parma ham) ጣፋጭና ጨውነት ያለዉ ምግብ ተብሎ ይገለጻል።"
+            },
+            {
+                q: "Waiter: Are you ready to order your starters?\nGuest: Yes, I'll have the Snails.\nWaiter: ____________________.",
+                options: ["I’m afraid we haven’t any left.", "This way please.", "Certainly, I will bring those right away.", "How would you like it cooked?"],
+                correct: 2,
+                expEn: "Acknowledging the order politely.",
+                expAm: "ትእዛዙን በጨዋነት መቀበልን ያሳያል።"
+            },
+            {
+                q: "Waiter: ____________________?\nGuest: I’d like the Roasted Chicken, please.",
+                options: ["What would you like to start with?", "What would you like to follow?", "Would you like a sweet?", "Have a seat please."],
+                correct: 1,
+                expEn: "'To follow' refers to the course coming after the starter (main dish).",
+                expAm: "'To follow' የሚለው አገላለጽ ከቀላል ምግቡ በኋላ የሚመጣውን ዋና ምግብ ያመለክታል።"
+            },
+            {
+                q: "Guest: I’ll have the Fillet Steak, please.\nWaiter: ____________________?\nGuest: Rare, please.",
+                options: ["What is this dish?", "And to follow?", "How would you like it cooked?", "Would you like a starter?"],
+                correct: 2,
+                expEn: "Essential question for steak orders.",
+                expAm: "ለስቴክ ትእዛዝ አስፈላጊ ጥያቄ ነው።"
+            },
+            {
+                q: "Guest: ____________________?\nWaiter: It’s a Greek pie prepared from layers of aubergine, lamb, and tomatoes.",
+                options: ["What do you suggest?", "Have you tried the Ozo?", "What is the Moussaka?", "Anything else?"],
+                correct: 2,
+                expEn: "Identification of the Greek dish 'Moussaka'.",
+                expAm: "የግሪክ ምግብ የሆነውን ሙሳካን (Moussaka) መለየት ነው።"
+            },
+            {
+                q: "Guest: I’d like the Sole, please.\nWaiter: ____________________.\nGuest: That’s fine, I’ll have the Turbot then.",
+                options: ["I can recommend the Turbot.", "How would you like it cooked?", "I’m afraid we haven’t any sole left, but we have turbot.", "Here is the menu."],
+                correct: 2,
+                expEn: "Handling a situation where an item is unavailable.",
+                expAm: "የታዘዘው ምግብ በማይኖርበት ጊዜ የሚሰጥ ምላሽ ነው።"
+            },
+            {
+                q: "Waiter: ____________________?\nGuest: I’ll have the Doro Wot with injera, please.",
+                options: ["Would you like a starter?", "What would you like as a main dish?", "Shall I take your coats?", "What do you suggest something strong?"],
+                correct: 1,
+                expEn: "Transitioning to the main meal order.",
+                expAm: "ወደ ዋናው ምግብ ትእዛዝ መሸጋገርን ያሳያል።"
+            },
+            {
+                q: "Waiter: And to follow?\nGuest: ____________________?\nWaiter: It is minced beef with chili powder and spiced butter.",
+                options: ["How would you like it cooked?", "What do you recommend?", "What is the Kitfo?", "Anything else?"],
+                correct: 2,
+                expEn: "Clarifying the Ethiopian dish 'Kitfo'.",
+                expAm: "ስለ ክትፎ (Kitfo) ማብራሪያ መጠየቅ።"
+            },
+            {
+                q: "Waiter: ____________________?\nGuest: Yes, please. I'll have the Pan-seared Chilean sea bass.",
+                options: ["What is this dish?", "Can I get you your main course?", "Have a seat please.", "On the top there's apple pie."],
+                correct: 1,
+                expEn: "Asking to serve the primary part of the meal.",
+                expAm: "ዋናውን ምግብ ለማቅረብ ፈቃድ መጠየቅ።"
+            },
+            {
+                q: "Guest: ____________________?\nWaiter: Here you are. Anything else?\nGuest: No, that is all for now.",
+                options: ["What do you suggest?", "Could we have some bread, please?", "How would you like it cooked?", "Would you like a sweet?"],
+                correct: 1,
+                expEn: "Guest requesting a side item.",
+                expAm: "እንግዳው ተጨማሪ ዳቦ ሲጠይቅ።"
+            },
+            {
+                q: "Waiter: ____________________?\nGuest: No, I think I’ll have the Grilled Salmon today.",
+                options: ["What would you like to follow?", "Have a seat please.", "May I suggest the Rump steak?", "Would you like an aperitif?"],
+                correct: 2,
+                expEn: "The waiter suggesting an alternative main dish.",
+                expAm: "አስተናጋጁ ሌላ የዋና ምግብ አማራጭ ሲያቀርብ።"
+            },
+            {
+                q: "Waiter: ____________________?\nGuest: Yes, please. What do you have today?\nWaiter: I’ll show you our selection.",
+                options: ["Would you like a starter?", "Are you ready to order now?", "Would you like a sweet?", "What would you like to follow?"],
+                correct: 2,
+                expEn: "'Sweet' is another term for dessert.",
+                expAm: "'Sweet' ማለት ለጣፋጭ ወይም ለዴዘርት ሌላ መጠሪያ ነው።"
+            },
+            {
+                q: "Waiter: Would you like a sweet?\nGuest: Yes, I would.\nWaiter: ____________________.",
+                options: ["This way please.", "I’ll bring the dessert trolley.", "How would you like it cooked?", "Here is the wine list."],
+                correct: 1,
+                expEn: "A dessert trolley is used to display options.",
+                expAm: "ጣፋጭ ምግቦችን ለማሳየት የሚያገለግል ተንቀሳቃሽ ጠረጴዛ ነው።"
+            },
+            {
+                q: "Waiter: ____________________.\nGuest: I’ll have the Apple Pie, please.",
+                options: ["Have you tried the Ozo?", "On the top there’s apple pie, chocolate gateau, and fresh fruit salad.", "I’m afraid we haven’t any left.", "Would you like to order a drink?"],
+                correct: 1,
+                expEn: "Describing items found on the upper level of the trolley.",
+                expAm: "በትሮሊው የላይኛው ክፍል የሚገኙትን ምግቦች መግለጽ።"
+            },
+            {
+                q: "Waiter: On the top we have cakes.\nGuest: What do you have underneath?\nWaiter: ____________________.",
+                options: ["Here is the wine list.", "May I suggest the steak?", "Underneath there’s profiteroles and blackcurrant cheesecake.", "This way please."],
+                correct: 2,
+                expEn: "Describing items found on the lower level of the trolley.",
+                expAm: "በትሮሊው የታችኛው ክፍል የሚገኙትን ምግቦች መግለጽ።"
+            },
+            {
+                q: "Guest: ____________________?\nWaiter: It is a rich cake featuring layers of cream or fruit.",
+                options: ["What is the Chocolate Gateau?", "How would you like it cooked?", "Shall I take your coats?", "Would you like a starter?"],
+                correct: 0,
+                expEn: "Description of a Chocolate Gateau.",
+                expAm: "ስለ ቸኮሌት ጋቶ (Chocolate Gateau) የሚሰጥ መግለጫ ነው።"
+            },
+            {
+                q: "Waiter: ____________________.\nGuest: Are they served with chocolate sauce?\nWaiter: Yes, they are choux pastry balls filled with whipped cream.",
+                options: ["May I suggest the steak?", "Have you tried the Ozo?", "I can recommend the profiteroles.", "What would you like to follow?"],
+                correct: 2,
+                expEn: "Profiteroles are choux pastry balls with cream.",
+                expAm: "ፕሮፊተሮልስ (Profiteroles) በክሬም የተሞሉ ኬኮች ናቸው።"
+            },
+            {
+                q: "Waiter: Would you like a sweet?\nGuest: No, thank you. ____________________?\nWaiter: Yes, we have Cheddar.",
+                options: ["Do you have any soup?", "Can I have some bread?", "Do you have any cheese?", "What is the soup of the day?"],
+                correct: 2,
+                expEn: "Cheddar is a type of cheese served after or instead of dessert.",
+                expAm: "ቼዳር (Cheddar) ከዴዘርት በኋላ የሚቀርብ አይብ ነው።"
+            },
+            {
+                q: "Waiter: ____________________?\nGuest: No, just the bill, please.",
+                options: ["Would you like an aperitif?", "This way please.", "What is this dish?", "Here you are. Anything else?"],
+                correct: 3,
+                expEn: "A final check to see if the guest needs anything before finishing.",
+                expAm: "እንግዳው ከመጨረሱ በፊት ሌላ የሚፈልገው ነገር እንዳለ ለማረጋገጥ የሚጠየቅ የመጨረሻ ጥያቄ።"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+        let timer;
+        let timeLeft = 20 * 60; // 20 minutes
+
+        function startQuiz() {
+            const name = document.getElementById('studentName').value.trim();
+            const id = document.getElementById('studentId').value.trim();
+            
+            if (!name || !id) {
+                alert("Please enter both Name and ID to start the examination.");
+                return;
+            }
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('timerDisplay').classList.remove('hidden');
+            
+            startTimer();
+            renderQuestion();
+        }
+
+        function startTimer() {
+            timer = setInterval(() => {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById('timerDisplay').textContent = 
+                    `Time: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    showResults();
+                }
+            }, 1000);
+        }
+
+        function renderQuestion() {
+            const data = quizData[currentQuestion];
+            document.getElementById('progressText').textContent = `Question ${currentQuestion + 1} of ${quizData.length}`;
+            document.getElementById('progressBar').style.width = `${((currentQuestion + 1) / quizData.length) * 100}%`;
+            
+            document.getElementById('questionText').innerText = data.q;
+            const optionsGrid = document.getElementById('optionsGrid');
+            optionsGrid.innerHTML = '';
+
+            data.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-lg border border-slate-200 hover:border-blue-300 hover:bg-blue-50 transition-all flex items-start gap-3 group";
+                btn.innerHTML = `<span class="bg-slate-100 group-hover:bg-blue-200 w-8 h-8 rounded-full flex items-center justify-center shrink-0 font-bold text-sm border border-slate-200">${String.fromCharCode(65 + idx)}</span> <span class="pt-1">${opt}</span>`;
+                
+                if (userAnswers[currentQuestion] !== null) {
+                    btn.disabled = true;
+                    if (idx === data.correct) btn.classList.add('correct');
+                    if (idx === userAnswers[currentQuestion] && idx !== data.correct) btn.classList.add('wrong');
+                } else {
+                    btn.onclick = () => selectOption(idx);
+                }
+                optionsGrid.appendChild(btn);
+            });
+
+            if (userAnswers[currentQuestion] !== null) {
+                showFeedback(userAnswers[currentQuestion] === data.correct);
+            } else {
+                document.getElementById('feedback').classList.add('hidden');
+            }
+
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            document.getElementById('nextBtn').textContent = currentQuestion === quizData.length - 1 ? "Finish Quiz" : "Jump Next";
+        }
+
+        function selectOption(idx) {
+            userAnswers[currentQuestion] = idx;
+            if (idx === quizData[currentQuestion].correct) score++;
+            renderQuestion();
+        }
+
+        function showFeedback(isCorrect) {
+            const fb = document.getElementById('feedback');
+            const fbText = document.getElementById('feedbackText');
+            const data = quizData[currentQuestion];
+
+            fb.classList.remove('hidden');
+            fb.className = `mt-6 p-4 rounded-lg border ${isCorrect ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`;
+            
+            fbText.textContent = isCorrect ? "✓ Correct!" : "✗ Incorrect";
+            fbText.className = `font-bold mb-2 ${isCorrect ? 'text-green-700' : 'text-red-700'}`;
+            
+            document.getElementById('explanationEn').textContent = data.expEn;
+            document.getElementById('explanationAm').textContent = data.expAm;
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        }
+
+        function calculateWeightedScore() {
+            // formula: (correct / total) * 10
+            return ((score / quizData.length) * 10).toFixed(2);
+        }
+
+        function showResults() {
+            clearInterval(timer);
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('timerDisplay').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+            
+            const weighted = calculateWeightedScore();
+            document.getElementById('finalScoreRaw').textContent = score;
+            document.getElementById('finalScorePercent').textContent = weighted;
+            document.getElementById('studentSummary').textContent = `${document.getElementById('studentName').value} | ID: ${document.getElementById('studentId').value}`;
+        }
+
+        function submitResults() {
+            const name = document.getElementById('studentName').value;
+            const id = document.getElementById('studentId').value;
+            const weighted = calculateWeightedScore();
+            const percentage = ((score / quizData.length) * 100).toFixed(1);
+            
+            const subject = encodeURIComponent(`Quiz Results: ${name} (${id})`);
+            const body = encodeURIComponent(
+                `Official Student Result\n` +
+                `------------------------\n` +
+                `Student Name: ${name}\n` +
+                `Student ID: ${id}\n\n` +
+                `Raw Score: ${score} out of 30 correct\n` +
+                `Weighted Score: ${weighted} / 10\n` +
+                `Percentage: ${percentage}%\n\n` +
+                `Time Remaining when finished: ${document.getElementById('timerDisplay').textContent}\n` +
+                `------------------------\n` +
+                `Submitted via Restaurant Service Training Application.`
+            );
+            
+            window.location.href = `mailto:mesayferedegn2@gmail.com?subject=${subject}&body=${body}`;
+        }
+    </script>
+</body>
+</html>
